@@ -1,0 +1,270 @@
+﻿@page "/"
+@using Sve.Blazor.InfiniteScroll.Components
+@rendermode InteractiveServer
+
+<PageTitle>Home</PageTitle>
+
+<div class="container-fluid p-0">
+    <div class="d-flex flex-wrap flex-lg-nowrap justify-content-between align-items-center gap-2 mb-3 p-2 bg-light border rounded">
+        <div class="d-flex flex-wrap flex-lg-nowrap align-items-center gap-2 flex-grow-1 min-w-0">
+            <div class="btn-group flex-shrink-0" style="width: 180px">
+                <button class="btn btn-outline-primary dropdown-toggle text-nowrap" type="button"
+                        data-bs-toggle="dropdown" aria-expanded="false">
+                    @SelectedLanguage
+                </button>
+                <ul class="dropdown-menu">
+                    <li>
+                        <button class="dropdown-item" type="button"
+                                @onclick='() => SetLanguageAsync("English (USA)")'>
+                            English (USA)
+                        </button>
+                    </li>
+                    <li>
+                        <button class="dropdown-item" type="button"
+                                @onclick='() => SetLanguageAsync("Ukrainian (Ukraine)")'>
+                            Ukrainian (Ukraine)
+                        </button>
+                    </li>
+                </ul>
+            </div>
+            <div class="input-group flex-nowrap flex-shrink-0" style="width: 290px;">
+                <span class="input-group-text">Seed</span>
+                <input type="number" class="form-control"
+                       value="@Seed"
+                       @onchange="OnSeedChanged" />
+                <button class="btn btn-outline-secondary" type="button"
+                        title="Random seed" @onclick="GenerateSeedAsync">
+                    <i class="bi bi-shuffle"></i>
+                </button>
+            </div>
+            <div class="input-group flex-nowrap flex-shrink-0" style="width: 175px;">
+                <span class="input-group-text">Likes</span>
+                <input type="number" class="form-control"
+                       min="0" max="10" step="0.1"
+                       value="@Likes"
+                       @onchange="OnLikesChanged" />
+            </div>
+            <div class="input-group flex-nowrap flex-shrink-0" style="width: 175px;">
+                <span class="input-group-text">Reviews</span>
+                <input type="number" class="form-control"
+                       min="0" max="10" step="0.1"
+                       value="@Reviews"
+                       @onchange="OnReviewsChanged" />
+            </div>
+        </div>
+        <div class="btn-group flex-shrink-0" role="group" aria-label="View mode">
+            <button type="button"
+                    class="btn @(IsTable ? "btn-primary" : "btn-outline-primary")"
+                    @onclick="() => SwitchViewAsync(true)"
+                    title="Table view">
+                <i class="bi bi-table"></i>
+            </button>
+            <button type="button"
+                    class="btn @(!IsTable ? "btn-primary" : "btn-outline-primary")"
+                    @onclick="() => SwitchViewAsync(false)"
+                    title="Card view">
+                <i class="bi bi-card-text"></i>
+            </button>
+        </div>
+    </div>
+
+    @if (IsTable)
+    {
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>#</th>
+                        <th>Genre</th>
+                        <th>Cost</th>
+                        <th>Title</th>
+                        <th>Year</th>
+                    </tr>
+                </thead>
+                <tbody>
+                </tbody>
+            </table>
+        </div>
+
+        <nav class="d-flex justify-content-between align-items-center mt-3" aria-label="Table pagination">
+            <span class="text-muted small">Page @CurrentPage</span>
+
+            <ul class="pagination mb-0">
+                <li class="page-item @(CurrentPage <= 1 ? "disabled" : "")">
+                    <button type="button" class="page-link"
+                            disabled="@(CurrentPage <= 1)"
+                            @onclick="() => GoToPageAsync(1)">
+                        &laquo;
+                    </button>
+                </li>
+                <li class="page-item @(CurrentPage <= 1 ? "disabled" : "")">
+                    <button type="button" class="page-link"
+                            disabled="@(CurrentPage <= 1)"
+                            @onclick="() => GoToPageAsync(CurrentPage - 1)">
+                        Prev
+                    </button>
+                </li>
+
+                @foreach (var pageNum in GetVisiblePages())
+                {
+                    <li class="page-item @(pageNum == CurrentPage ? "active" : "")">
+                        <button type="button" class="page-link"
+                                @onclick="() => GoToPageAsync(pageNum)">
+                            @pageNum
+                        </button>
+                    </li>
+                }
+
+                <li class="page-item">
+                    <button type="button" class="page-link"
+                            @onclick="() => GoToPageAsync(CurrentPage + 1)">
+                        Next
+                    </button>
+                </li>
+            </ul>
+        </nav>
+    }
+    else
+    {
+        @* <InfiniteScroll ObserverTargetId="observerTarget" ObservableTargetReached="(e) => FetchForecasts()"> *@
+        @*     <ul> *@
+        @*         @foreach (var forecast in forecasts) *@
+        @*         { *@
+        @*             <li class="list-group-item">@forecast.Date: @forecast.TemperatureC-@forecast.TemperatureF (@forecast.Summary)</li> *@
+        @*         } *@
+        @* *@
+        @*         $1$The target element that we observe. Once this is reached the callback will be triggered.#1# *@
+        @*         <li class="list-group-item" id="observerTarget"></li> *@
+        @*     </ul> *@
+        @* </InfiniteScroll> *@
+    }
+</div>
+
+@code {
+    // private List<WeatherForecast> forecasts = new List<WeatherForecast>();
+    //
+    // protected override async Task 
+    // {
+    //     await FetchForecasts();
+    // }
+    //
+    // private async Task FetchForecasts()
+    // {
+    //     var fetchedForecasts = await ForecastService.GetForecastAsync(DateTime.Now, amount: 20);
+    //     forecasts.AddRange(fetchedForecasts); 
+    // }
+    private bool IsTable { get; set; } = true;
+    private string SelectedLanguage { get; set; } = "English (USA)";
+    private long Seed { get; set; } = 123456789012345L;
+    private double Likes { get; set; } = 3.7;
+    private double Reviews { get; set; } = 2.5;
+    private int CurrentPage { get; set; } = 1;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await ReloadFromStartAsync();
+    }
+
+    private async Task SetLanguageAsync(string language)
+    {
+        if (SelectedLanguage == language) return;
+        SelectedLanguage = language;
+        await ReloadFromStartAsync();
+    }
+
+    private async Task OnSeedChanged(ChangeEventArgs e)
+    {
+        if (long.TryParse(e.Value?.ToString(),
+                System.Globalization.NumberStyles.Integer,
+                System.Globalization.CultureInfo.InvariantCulture,
+                out var parsed))
+        {
+            Seed = parsed;
+            await ReloadFromStartAsync();
+        }
+    }
+
+    private async Task GenerateSeedAsync()
+    {
+        Seed = Random.Shared.NextInt64(1L, 1L << 53);
+        await ReloadFromStartAsync();
+    }
+
+    private async Task OnLikesChanged(ChangeEventArgs e)
+    {
+        var raw = e.Value?.ToString()?.Trim().Replace(',', '.');
+        if (string.IsNullOrEmpty(raw))
+            return;
+
+        if (!double.TryParse(
+                raw,
+                System.Globalization.NumberStyles.Float,
+                System.Globalization.CultureInfo.InvariantCulture,
+                out var parsed))
+        {
+            return;
+        }
+
+        if (!double.IsFinite(parsed))
+            return;
+
+        Likes = Math.Clamp(Math.Round(parsed, 1), 0.0, 10.0);
+        await ReloadFromStartAsync();
+    }
+
+    private async Task OnReviewsChanged(ChangeEventArgs e)
+    {
+        var raw = e.Value?.ToString()?.Trim().Replace(',', '.');
+        if (string.IsNullOrEmpty(raw))
+            return;
+
+        if (!double.TryParse(
+                raw,
+                System.Globalization.NumberStyles.Float,
+                System.Globalization.CultureInfo.InvariantCulture,
+                out var parsed))
+        {
+            return;
+        }
+
+        if (!double.IsFinite(parsed))
+            return;
+
+        Reviews = Math.Clamp(Math.Round(parsed, 1), 0.0, 10.0);
+        await ReloadFromStartAsync();
+    }
+
+    private async Task SwitchViewAsync(bool toTable)
+    {
+        if (IsTable == toTable) return;
+        IsTable = toTable;
+        await ReloadFromStartAsync();
+    }
+
+    private async Task ReloadFromStartAsync()
+    {
+        CurrentPage = 1;
+
+        if (!IsTable)
+        {
+        }
+
+        await LoadPageAsync(CurrentPage);
+    }
+    private async Task GoToPageAsync(int page)
+    {
+        if (page < 1 || page == CurrentPage) return;
+        CurrentPage = page;
+        await LoadPageAsync(CurrentPage);
+    }
+
+    private IEnumerable<int> GetVisiblePages()
+    {
+        var start = Math.Max(1, CurrentPage - 2);
+        return Enumerable.Range(start, 5);
+    }
+    private Task LoadPageAsync(int page)
+    {
+        return Task.CompletedTask;
+    }
+}
