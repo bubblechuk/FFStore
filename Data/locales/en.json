@@ -1,0 +1,22 @@
+{
+  "genres": ["Drama", "Sci-Fi", "Comedy", "Thriller", "Action", "Mystery"],
+  "titleAdjectives": ["Silent", "Crimson", "Last", "Neon", "Lost", "Hollow"],
+  "titleNouns": ["Horizon", "Protocol", "Winter", "Echo", "Signal", "Archive"],
+  "titlePatterns": [
+    "{adj} {noun}",
+    "{noun} of {company}",
+    "{catchPhrase}"
+  ],
+  "reviewPhrases": [
+    "Paced nicely until the third act, then rushes the ending",
+    "Great cinematography, though the dialogue feels stiff",
+    "Surprisingly funny in the first half and forgettable after",
+    "Worth watching once for the lead performance alone",
+    "Loud, messy, and way more entertaining than it has any right to be"
+  ],
+  "reviewTemplates": [
+    "{phrase} — {author}, {company}",
+    "Mixed feelings, honestly: {phrase}.",
+    "Watched it because of {author}: {phrase}."
+  ]
+}

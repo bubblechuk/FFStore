@@ -1,0 +1,55 @@
+{
+  "genres": [
+    "Drama",
+    "Sci-Fi",
+    "Komödie",
+    "Thriller",
+    "Action",
+    "Mystery",
+    "Krimi"
+  ],
+  "titleAdjectives": [
+    "Stiller",
+    "Blutiger",
+    "Letzter",
+    "Neon",
+    "Verlorener",
+    "Kalte",
+    "Verborgener"
+  ],
+  "titleNouns": [
+    "Horizont",
+    "Protokoll",
+    "Winter",
+    "Echo",
+    "Signal",
+    "Archiv",
+    "Schatten"
+  ],
+  "titlePatterns": [
+    "{adj} {noun}",
+    "{noun} von {company}",
+    "{catchPhrase}"
+  ],
+  "reviewPhrases": [
+    "Hält das Tempo bis zum dritten Akt, wirkt am Ende aber etwas gehetzt",
+    "Starke Kameraarbeit, auch wenn die Dialoge stellenweise hölzern klingen",
+    "In der ersten Hälfte überraschend bissig, danach schnell vergessen",
+    "Allein wegen der Hauptrolle einen Blick wert",
+    "Laut, unruhig und deutlich unterhaltsamer als erwartet",
+    "Die Atmosphäre packt sofort, in der Mitte hängt der Plot jedoch",
+    "Mutiges Experiment, das nicht in jeder Szene aufgeht",
+    "Schnittig montiert, aber die Motivation der Figuren wirkt konstruiert"
+  ],
+  "reviewTemplates": [
+    "{phrase} — {author}, {company}",
+    "Ehrlich gesagt gemischte Gefühle: {phrase}.",
+    "{phrase}."
+  ],
+  "catchPhrases": [
+    "Wenn die Realität aus dem Ruder läuft",
+    "Keine Kompromisse im Dunkeln",
+    "Ein einziges Bild verändert alles",
+    "Die Wahrheit ist teurer als Schweigen"
+  ]
+}

@@ -7,7 +7,9 @@
     </PropertyGroup>
 
     <ItemGroup>
+      <PackageReference Include="Bogus" Version="35.6.5" />
       <PackageReference Include="Sve.Blazor.InfiniteScroll" Version="1.0.0-alpha" />
+      <PackageReference Include="System.IO.Hashing" Version="11.0.1" />
     </ItemGroup>
 
 </Project>

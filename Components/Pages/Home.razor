@@ -1,4 +1,5 @@
 ﻿@page "/"
+@using FFStore.Records
 @using Sve.Blazor.InfiniteScroll.Components
 @rendermode InteractiveServer
 
@@ -10,21 +11,18 @@
             <div class="btn-group flex-shrink-0" style="width: 180px">
                 <button class="btn btn-outline-primary dropdown-toggle text-nowrap" type="button"
                         data-bs-toggle="dropdown" aria-expanded="false">
-                    @SelectedLanguage
+                    @GetLocaleDisplayName(SelectedLanguage)
                 </button>
                 <ul class="dropdown-menu">
-                    <li>
-                        <button class="dropdown-item" type="button"
-                                @onclick='() => SetLanguageAsync("English (USA)")'>
-                            English (USA)
-                        </button>
-                    </li>
-                    <li>
-                        <button class="dropdown-item" type="button"
-                                @onclick='() => SetLanguageAsync("Ukrainian (Ukraine)")'>
-                            Ukrainian (Ukraine)
-                        </button>
-                    </li>
+                    @foreach (var locale in AvailableLocales)
+                    {
+                        <li>
+                            <button class="dropdown-item" type="button"
+                                    @onclick="() => SetLanguageAsync(locale)">
+                                @GetLocaleDisplayName(locale)
+                            </button>
+                        </li>
+                    }
                 </ul>
             </div>
             <div class="input-group flex-nowrap flex-shrink-0" style="width: 290px;">
@@ -70,21 +68,87 @@
 
     @if (IsTable)
     {
-        <div class="table-responsive">
-            <table class="table table-hover align-middle mb-0">
-                <thead class="table-light">
-                    <tr>
-                        <th>#</th>
-                        <th>Genre</th>
-                        <th>Cost</th>
-                        <th>Title</th>
-                        <th>Year</th>
-                    </tr>
-                </thead>
-                <tbody>
-                </tbody>
-            </table>
-        </div>
+       <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+        <thead class="table-light">
+            <tr>
+                <th style="width: 60px;">#</th>
+                <th>Genre</th>
+                <th>Title</th>
+                <th>Cast</th>
+                <th>Year</th>
+            </tr>
+        </thead>
+        <tbody>
+        @foreach (var movie in Movies)
+        {
+            var isExpanded = ExpandedMovieIds.Contains(movie.Index);
+
+            <tr @key="movie.Index" style="cursor: pointer;" @onclick="() => ToggleMovieDetails(movie.Index)">
+                <td>@movie.Index</td>
+                <td>@movie.Genre</td>
+                <td>@movie.Title</td>
+                <td>@string.Join(", ", movie.Actors)</td>
+                <td>@movie.Year</td>
+            </tr>
+
+            @if (isExpanded)
+            {
+                <tr @key="@($"details-{movie.Index}")" class="table-light">
+                    <td colspan="6" class="p-3">
+                        <div class="row g-3">
+                            <div class="col-12 col-lg-5">
+                                <div class="border rounded bg-dark text-white p-3 d-flex flex-column justify-content-between"
+                                     style="min-height: 170px;">
+                                    <div class="d-flex justify-content-between small text-white-50">
+                                        <span>TRAILER FRAME</span>
+                                        <span>Seed: @movie.TrailerSeed</span>
+                                    </div>
+                                    <div class="my-3">
+                                        <div class="fw-semibold fs-6">@movie.Title</div>
+                                        <div class="small text-white-50">@movie.Genre · @movie.Year</div>
+                                    </div>
+                                    <div class="d-flex gap-2">
+                                        <button type="button"
+                                                class="btn btn-sm btn-light"
+                                                >
+                                            <i class="bi bi-play-fill"></i> Play
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="col-12 col-lg-7">
+                                <div class="mb-2 small">
+                                    <strong>Likes:</strong> @movie.LikesCount ·
+                                    <strong>Reviews:</strong> @movie.Reviews.Count
+                                </div>
+
+                                @if (movie.Reviews.Count > 0)
+                                {
+                                    <ul class="list-group list-group-flush small border rounded bg-white">
+                                        @foreach (var review in movie.Reviews)
+                                        {
+                                            <li class="list-group-item">
+                                                <div>@review.Text</div>
+                                                <div class="text-muted">— @review.Author, @review.Source</div>
+                                            </li>
+                                        }
+                                    </ul>
+                                }
+                                else
+                                {
+                                    <div class="text-muted small">No reviews yet.</div>
+                                }
+                            </div>
+                        </div>
+                    </td>
+                </tr>
+            }
+        }
+        </tbody>
+    </table>
+</div>
 
         <nav class="d-flex justify-content-between align-items-center mt-3" aria-label="Table pagination">
             <span class="text-muted small">Page @CurrentPage</span>
@@ -126,40 +190,135 @@
     }
     else
     {
-        @* <InfiniteScroll ObserverTargetId="observerTarget" ObservableTargetReached="(e) => FetchForecasts()"> *@
-        @*     <ul> *@
-        @*         @foreach (var forecast in forecasts) *@
-        @*         { *@
-        @*             <li class="list-group-item">@forecast.Date: @forecast.TemperatureC-@forecast.TemperatureF (@forecast.Summary)</li> *@
-        @*         } *@
-        @* *@
-        @*         $1$The target element that we observe. Once this is reached the callback will be triggered.#1# *@
-        @*         <li class="list-group-item" id="observerTarget"></li> *@
-        @*     </ul> *@
-        @* </InfiniteScroll> *@
+    <InfiniteScroll ObserverTargetId="observerTarget" ObservableTargetReached="OnInfiniteScrollReached">
+        <div class="row g-3">
+            @foreach (var movie in Movies)
+            {
+                var isExpanded = ExpandedMovieIds.Contains(movie.Index);
+
+                <div class="col-12 col-md-6 col-lg-4" @key="movie.Index">
+                    <div class="card h-100">
+                        <div class="card-body d-flex flex-column">
+                            <div class="d-flex justify-content-between text-muted small mb-1">
+                                <span>#@movie.Index · @movie.Genre</span>
+                                <span>@movie.Year</span>
+                            </div>
+
+                            <h6 class="card-title">@movie.Title</h6>
+                            <p class="card-text small text-secondary mb-2">
+                                @string.Join(", ", movie.Actors)
+                            </p>
+
+                            <div class="mt-auto d-flex gap-2">
+                                <button type="button"
+                                        class="btn btn-sm btn-outline-secondary"
+                                        @onclick="() => ToggleMovieDetails(movie.Index)">
+                                    @(isExpanded ? "Hide details" : "Details")
+                                </button>
+                            </div>
+
+                            @if (isExpanded)
+                            {
+                                <hr class="my-2" />
+                                <div class="small mb-2">
+                                    <strong>Likes:</strong> @movie.LikesCount ·
+                                    <strong>Reviews:</strong> @movie.Reviews.Count
+                                </div>
+
+                                @if (movie.Reviews.Count > 0)
+                                {
+                                    <ul class="list-group list-group-flush small mb-2">
+                                        @foreach (var review in movie.Reviews)
+                                        {
+                                            <li class="list-group-item px-0 py-1">
+                                                <div>@review.Text</div>
+                                                <div class="text-muted">— @review.Author, @review.Source</div>
+                                            </li>
+                                        }
+                                    </ul>
+                                }
+
+                                <div class="p-2 bg-light border rounded small text-muted">
+                                    Trailer placeholder (seed: @movie.TrailerSeed)
+                                </div>
+                            }
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+
+        <div id="observerTarget" class="py-3 text-center text-muted small">
+            @if (IsLoadingMore)
+            {
+                <span>Loading more movies...</span>
+            }
+        </div>
+    </InfiniteScroll>
     }
 </div>
 
 @code {
-    // private List<WeatherForecast> forecasts = new List<WeatherForecast>();
-    //
-    // protected override async Task 
-    // {
-    //     await FetchForecasts();
-    // }
-    //
-    // private async Task FetchForecasts()
-    // {
-    //     var fetchedForecasts = await ForecastService.GetForecastAsync(DateTime.Now, amount: 20);
-    //     forecasts.AddRange(fetchedForecasts); 
-    // }
+    private readonly HashSet<int> ExpandedMovieIds = [];
+    private bool IsLoadingMore { get; set; }
+
+    private void ToggleMovieDetails(int movieIndex)
+    {
+        if (!ExpandedMovieIds.Add(movieIndex))
+            ExpandedMovieIds.Remove(movieIndex);
+    }
+
+    private async Task OnInfiniteScrollReached()
+    {
+        if (IsLoadingMore || IsTable)
+            return;
+
+        IsLoadingMore = true;
+        try
+        {
+            var nextPage = (Movies.Count / PageSize) + 1;
+            await LoadPageAsync(nextPage, append: true);
+        }
+        finally
+        {
+            IsLoadingMore = false;
+        }
+    }
+    private static string GetLocaleDisplayName(string locale) => locale.ToLowerInvariant() switch
+    {
+        "en" => "English",
+        "de" => "Deutsch",
+        _ => locale
+    };
     private bool IsTable { get; set; } = true;
-    private string SelectedLanguage { get; set; } = "English (USA)";
+    private string SelectedLanguage { get; set; } = "en";
     private long Seed { get; set; } = 123456789012345L;
     private double Likes { get; set; } = 3.7;
     private double Reviews { get; set; } = 2.5;
     private int CurrentPage { get; set; } = 1;
+    [Inject] private IReadOnlyDictionary<string, LocaleDataset> Datasets { get; set; } = new Dictionary<string, LocaleDataset>();
 
+    private IEnumerable<string> AvailableLocales => Datasets.Keys;
+    [Inject] private MovieGenerator Generator { get; set; } = default!;
+    private List<MovieDto> Movies { get; set; } = [];
+    private const int PageSize = 20;
+    private async Task LoadPageAsync(int page, bool append = false, CancellationToken ct = default)
+    {
+        var batch = Generator.GeneratePage(
+            SelectedLanguage,
+            Seed,
+            page,
+            PageSize,
+            Likes,
+            Reviews);
+
+        if (append)
+            Movies.AddRange(batch);
+        else
+            Movies = batch.ToList();
+
+        await Task.CompletedTask;
+    }
     protected override async Task OnInitializedAsync()
     {
         await ReloadFromStartAsync();
@@ -244,11 +403,7 @@
     private async Task ReloadFromStartAsync()
     {
         CurrentPage = 1;
-
-        if (!IsTable)
-        {
-        }
-
+        ExpandedMovieIds.Clear();
         await LoadPageAsync(CurrentPage);
     }
     private async Task GoToPageAsync(int page)
@@ -262,9 +417,5 @@
     {
         var start = Math.Max(1, CurrentPage - 2);
         return Enumerable.Range(start, 5);
-    }
-    private Task LoadPageAsync(int page)
-    {
-        return Task.CompletedTask;
     }
 }
