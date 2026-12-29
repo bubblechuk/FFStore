@@ -11,5 +11,8 @@
       <PackageReference Include="Sve.Blazor.InfiniteScroll" Version="1.0.0-alpha" />
       <PackageReference Include="System.IO.Hashing" Version="11.0.1" />
     </ItemGroup>
-
+    <ItemGroup>
+        <None Include="assets\videos\manifest.json" CopyToOutputDirectory="PreserveNewest" />
+        <None Include="assets\videos\**\*.mp4" CopyToOutputDirectory="PreserveNewest" />
+    </ItemGroup>
 </Project>
