@@ -488,7 +488,7 @@
             return;
 
         Likes = Math.Clamp(Math.Round(parsed, 1), 0.0, 10.0);
-        await ReloadFromStartAsync();
+        await LoadPageAsync(CurrentPage);
     }
 
     private async Task OnReviewsChanged(ChangeEventArgs e)
@@ -510,7 +510,7 @@
             return;
 
         Reviews = Math.Clamp(Math.Round(parsed, 1), 0.0, 10.0);
-        await ReloadFromStartAsync();
+        await LoadPageAsync(CurrentPage);
     }
 
     private async Task SwitchViewAsync(bool toTable)

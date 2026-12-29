@@ -5,7 +5,6 @@ data/*
 riderModule.iml
 /_ReSharper.Caches/
 .idea
-/assets
-build_trailer
+/assets/videos/*
 wwwroot/generated/
 fly.toml
